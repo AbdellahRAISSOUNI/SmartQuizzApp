@@ -1,0 +1,77 @@
+# 🗄️ Smart Quiz Application - Database Configuration Template
+# Copy this file to database.properties and update with your settings
+
+# ================================
+# 📊 Database Connection Settings
+# ================================
+
+# MySQL JDBC Driver
+db.driver=com.mysql.cj.jdbc.Driver
+
+# Database URL
+# Format: jdbc:mysql://[host]:[port]/[database]?[parameters]
+db.url=jdbc:mysql://localhost:3306/smart_quiz_app?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8
+
+# Database Credentials
+db.username=smartquiz
+db.password=your_secure_password_here
+
+# ================================
+# 🔧 Connection Pool Settings (HikariCP)
+# ================================
+
+# Maximum number of connections in the pool
+db.pool.maximumPoolSize=20
+
+# Minimum number of idle connections
+db.pool.minimumIdle=5
+
+# Connection timeout (milliseconds)
+db.pool.connectionTimeout=30000
+
+# Idle timeout (milliseconds) - 10 minutes
+db.pool.idleTimeout=600000
+
+# Maximum lifetime of connection (milliseconds) - 30 minutes
+db.pool.maxLifetime=1800000
+
+# ================================
+# 🚀 Performance Tuning
+# ================================
+
+# Enable prepared statement caching
+db.cachePrepStmts=true
+
+# Prepared statement cache size
+db.prepStmtCacheSize=250
+
+# Prepared statement cache SQL limit
+db.prepStmtCacheSqlLimit=2048
+
+# Use server-side prepared statements
+db.useServerPrepStmts=true
+
+# ================================
+# 🔐 Security Settings
+# ================================
+
+# SSL Configuration (for production)
+# db.useSSL=true
+# db.requireSSL=true
+# db.verifyServerCertificate=true
+
+# ================================
+# 📝 Example Configurations
+# ================================
+
+# Development (Local MySQL)
+# db.url=jdbc:mysql://localhost:3306/smart_quiz_app?useSSL=false&serverTimezone=UTC
+
+# Production (Remote MySQL with SSL)
+# db.url=jdbc:mysql://prod-server:3306/smart_quiz_app?useSSL=true&requireSSL=true&serverTimezone=UTC
+
+# Docker MySQL
+# db.url=jdbc:mysql://mysql:3306/smart_quiz_app?useSSL=false&serverTimezone=UTC
+
+# Cloud Database (Example: AWS RDS)
+# db.url=jdbc:mysql://smartquiz.cluster-xyz.region.rds.amazonaws.com:3306/smart_quiz_app?useSSL=true&serverTimezone=UTC

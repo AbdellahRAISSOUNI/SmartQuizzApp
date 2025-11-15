@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<element>
+
+<web-app xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="https://jakarta.ee/xml/ns/jakartaee" xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd" id="WebApp_ID" version="6.0">
+   <display-name>Smart Quiz Application</display-name>
+    
+    <welcome-file-list>
+        <welcome-file>index.html</welcome-file>
+    </welcome-file-list>
+	  <!-- Servlet de test (optionnel si @WebServlet fonctionne) -->
+    <servlet>
+        <servlet-name>TestDatabaseServlet</servlet-name>
+        <servlet-class>com.quiz.controller.TestDatabaseServlet</servlet-class>
+    </servlet>
+    
+    <servlet-mapping>
+        <servlet-name>TestDatabaseServlet</servlet-name>
+        <url-pattern>/test-db</url-pattern>
+    </servlet-mapping>
+    <!-- Configuration du filtre d'authentification -->
+    <filter>
+        <filter-name>AuthFilter</filter-name>
+        <filter-class>com.quiz.security.AuthFilter</filter-class>
+    </filter>
+    
+    <filter-mapping>
+        <filter-name>AuthFilter</filter-name>
+        <url-pattern>/professor/*</url-pattern>
+        <url-pattern>/student/*</url-pattern>
+    </filter-mapping>
+
+    <!-- Configuration du filtre CORS (pour API) -->
+    <filter>
+        <filter-name>CorsFilter</filter-name>
+        <filter-class>com.quiz.security.CorsFilter</filter-class>
+    </filter>
+    
+    <filter-mapping>
+        <filter-name>CorsFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <!-- Gestion des erreurs -->
+    <error-page>
+        <error-code>404</error-code>
+        <location>/views/error/404.jsp</location>
+    </error-page>
+    
+    <error-page>
+        <error-code>500</error-code>
+        <location>/views/error/500.jsp</location>
+    </error-page>
+
+    <!-- Configuration de la taille maximale des fichiers uploadés -->
+    <context-param>
+        <param-name>max-file-size</param-name>
+        <param-value>10485760</param-value> <!-- 10 MB -->
+    </context-param>
+
+    <!-- Configuration de session -->
+    <session-config>
+        <session-timeout>30</session-timeout> <!-- 30 minutes -->
+        <cookie-config>
+            <http-only>true</http-only>
+            <secure>false</secure> <!-- Mettre à true en production avec HTTPS -->
+        </cookie-config>
+    </session-config>
+</web-app>
+</element>

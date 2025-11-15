@@ -1,0 +1,173 @@
+# 🤖 Smart Quiz Application - Google Gemini API Configuration Template
+# Copy this file to gemini.properties and update with your API key
+
+# ================================
+# 🔑 API Authentication
+# ================================
+
+# Google Gemini API Key
+# Get your key from: https://makersuite.google.com/app/apikey
+gemini.api.key=YOUR_GEMINI_API_KEY_HERE
+
+# ================================
+# 🌐 API Endpoints
+# ================================
+
+# Gemini API Base URL
+gemini.api.url=https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent
+
+# Alternative endpoint for Gemini Pro Vision (for image processing)
+# gemini.vision.api.url=https://generativelanguage.googleapis.com/v1beta/models/gemini-pro-vision:generateContent
+
+# ================================
+# 🎛️ Model Configuration
+# ================================
+
+# Model to use
+gemini.model=gemini-pro
+
+# Temperature (0.0 to 1.0) - Controls randomness
+# Lower values = more focused, higher values = more creative
+gemini.temperature=0.7
+
+# Maximum tokens to generate
+gemini.max.tokens=2048
+
+# Top-p sampling (0.0 to 1.0)
+gemini.top.p=0.8
+
+# Top-k sampling (1 to 40)
+gemini.top.k=40
+
+# ================================
+# ⚡ Performance Settings
+# ================================
+
+# Request timeout (milliseconds) - 30 seconds
+gemini.timeout=30000
+
+# Maximum retries for failed requests
+gemini.max.retries=3
+
+# Retry delay (milliseconds)
+gemini.retry.delay=1000
+
+# ================================
+# 🎯 Quiz Generation Settings
+# ================================
+
+# Default number of questions to generate
+gemini.default.question.count=10
+
+# Minimum questions per quiz
+gemini.min.questions=5
+
+# Maximum questions per quiz
+gemini.max.questions=50
+
+# Default number of options per question
+gemini.default.options.count=4
+
+# ================================
+# 📝 Prompt Templates
+# ================================
+
+# System prompt for quiz generation
+gemini.system.prompt=You are an expert educational content creator. Generate high-quality quiz questions based on the provided content.
+
+# Difficulty level prompts
+gemini.difficulty.easy=Generate easy questions suitable for beginners
+gemini.difficulty.medium=Generate medium difficulty questions for intermediate learners
+gemini.difficulty.hard=Generate challenging questions for advanced learners
+
+# ================================
+# 🔒 Security & Rate Limiting
+# ================================
+
+# Enable rate limiting
+gemini.rate.limit.enabled=true
+
+# Requests per minute
+gemini.rate.limit.rpm=60
+
+# Requests per day
+gemini.rate.limit.rpd=1000
+
+# ================================
+# 📊 Logging & Monitoring
+# ================================
+
+# Enable API request logging
+gemini.logging.enabled=true
+
+# Log level (DEBUG, INFO, WARN, ERROR)
+gemini.logging.level=INFO
+
+# Enable performance metrics
+gemini.metrics.enabled=true
+
+# ================================
+# 🌍 Environment-Specific Settings
+# ================================
+
+# Development Environment
+# gemini.api.key=dev_key_here
+# gemini.temperature=0.9
+# gemini.logging.level=DEBUG
+
+# Production Environment
+# gemini.api.key=prod_key_here
+# gemini.temperature=0.7
+# gemini.logging.level=WARN
+# gemini.rate.limit.enabled=true
+
+# ================================
+# 📚 Content Processing
+# ================================
+
+# Maximum PDF size (bytes) - 10MB
+gemini.pdf.max.size=10485760
+
+# Supported file types
+gemini.supported.types=pdf,txt,docx
+
+# Text extraction timeout (milliseconds)
+gemini.text.extraction.timeout=15000
+
+# ================================
+# 🎨 Response Formatting
+# ================================
+
+# Output format for questions
+gemini.output.format=json
+
+# Include explanations in responses
+gemini.include.explanations=true
+
+# Language for generated content
+gemini.content.language=fr
+
+# ================================
+# 🔧 Advanced Configuration
+# ================================
+
+# Enable caching of API responses
+gemini.cache.enabled=true
+
+# Cache TTL (seconds) - 1 hour
+gemini.cache.ttl=3600
+
+# Enable request compression
+gemini.compression.enabled=true
+
+# User agent for API requests
+gemini.user.agent=SmartQuizApp/1.0.0
+
+# ================================
+# 📋 Example API Keys (DO NOT USE IN PRODUCTION)
+# ================================
+
+# Example format (replace with your actual key):
+# gemini.api.key=AIzaSyABC123DEF456GHI789JKL012MNO345PQR678STU
+
+# Note: Keep your API key secure and never commit it to version control!

@@ -1,0 +1,9 @@
+/build/
+/target/
+
+# IDE files
+.idea/
+*.iml
+
+# Local properties (may contain API keys)
+gemini.properties

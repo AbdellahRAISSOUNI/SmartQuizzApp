@@ -1,0 +1,231 @@
+# 🐳 Smart Quiz Application - Docker Compose Configuration
+# Production-ready setup with MySQL and Tomcat
+
+version: '3.8'
+
+services:
+  # ================================
+  # 🗄️ MySQL Database Service
+  # ================================
+  mysql:
+    image: mysql:8.0
+    container_name: smartquiz-mysql
+    restart: unless-stopped
+    
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-smartquiz_root_2024}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-smart_quiz_app}
+      MYSQL_USER: ${MYSQL_USER:-smartquiz}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-smartquiz123}
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_unicode_ci
+    
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    
+    volumes:
+      # Persistent data storage
+      - mysql_data:/var/lib/mysql
+      # Initialize database with schema
+      - ./SmartQuizApp/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      # MySQL configuration
+      - ./docker/mysql/my.cnf:/etc/mysql/conf.d/custom.cnf:ro
+    
+    networks:
+      - smartquiz-network
+    
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+      interval: 30s
+      start_period: 40s
+
+  # ================================
+  # 🌐 Tomcat Application Server
+  # ================================
+  tomcat:
+    image: tomcat:10.1-jdk17
+    container_name: smartquiz-tomcat
+    restart: unless-stopped
+    
+    depends_on:
+      mysql:
+        condition: service_healthy
+    
+    ports:
+      - "${TOMCAT_PORT:-8080}:8080"
+      - "${TOMCAT_DEBUG_PORT:-8000}:8000"
+    
+    volumes:
+      # Deploy WAR file
+      - ./SmartQuizApp/target/smart-quiz-app.war:/usr/local/tomcat/webapps/smart-quiz-app.war:ro
+      # Tomcat configuration
+      - ./docker/tomcat/server.xml:/usr/local/tomcat/conf/server.xml:ro
+      - ./docker/tomcat/context.xml:/usr/local/tomcat/conf/context.xml:ro
+      # Application logs
+      - tomcat_logs:/usr/local/tomcat/logs
+      # File uploads directory
+      - app_uploads:/usr/local/tomcat/webapps/smart-quiz-app/uploads
+    
+    environment:
+      # Database connection
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE:-smart_quiz_app}
+      DB_USER: ${MYSQL_USER:-smartquiz}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-smartquiz123}
+      
+      # Gemini API
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-your_gemini_api_key_here}
+      
+      # JVM Options
+      CATALINA_OPTS: >-
+        -Xms512m
+        -Xmx2g
+        -XX:+UseG1GC
+        -XX:+UseStringDeduplication
+        -Djava.security.egd=file:/dev/./urandom
+        -Dfile.encoding=UTF-8
+        -Duser.timezone=UTC
+      
+      # Debug mode (uncomment for development)
+      # JPDA_ADDRESS: "*:8000"
+      # JPDA_TRANSPORT: dt_socket
+    
+    networks:
+      - smartquiz-network
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/smart-quiz-app/"]
+      timeout: 10s
+      retries: 5
+      interval: 30s
+      start_period: 60s
+
+  # ================================
+  # 📊 Redis Cache (Optional)
+  # ================================
+  redis:
+    image: redis:7-alpine
+    container_name: smartquiz-redis
+    restart: unless-stopped
+    
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    
+    volumes:
+      - redis_data:/data
+      - ./docker/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    
+    command: redis-server /usr/local/etc/redis/redis.conf
+    
+    networks:
+      - smartquiz-network
+    
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      timeout: 5s
+      retries: 3
+      interval: 30s
+
+  # ================================
+  # 🔍 Nginx Reverse Proxy (Optional)
+  # ================================
+  nginx:
+    image: nginx:alpine
+    container_name: smartquiz-nginx
+    restart: unless-stopped
+    
+    depends_on:
+      - tomcat
+    
+    ports:
+      - "${NGINX_HTTP_PORT:-80}:80"
+      - "${NGINX_HTTPS_PORT:-443}:443"
+    
+    volumes:
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/nginx/ssl:/etc/nginx/ssl:ro
+      - nginx_logs:/var/log/nginx
+    
+    networks:
+      - smartquiz-network
+    
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      timeout: 5s
+      retries: 3
+      interval: 30s
+
+# ================================
+# 🌐 Networks
+# ================================
+networks:
+  smartquiz-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+# ================================
+# 💾 Volumes
+# ================================
+volumes:
+  mysql_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./docker/data/mysql
+  
+  redis_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./docker/data/redis
+  
+  tomcat_logs:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./docker/logs/tomcat
+  
+  nginx_logs:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./docker/logs/nginx
+  
+  app_uploads:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./docker/data/uploads
+
+# ================================
+# 🚀 Usage Instructions
+# ================================
+
+# Development:
+# docker-compose up -d mysql tomcat
+
+# Production with all services:
+# docker-compose up -d
+
+# View logs:
+# docker-compose logs -f tomcat
+
+# Scale application:
+# docker-compose up -d --scale tomcat=3
+
+# Backup database:
+# docker-compose exec mysql mysqldump -u root -p smart_quiz_app > backup.sql
+
+# Restore database:
+# docker-compose exec -T mysql mysql -u root -p smart_quiz_app < backup.sql
